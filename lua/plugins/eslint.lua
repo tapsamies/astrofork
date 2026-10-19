@@ -18,14 +18,34 @@ return {
   opts = {
     config = {
       eslint = {
+        -- Henkilökohtainen konffi haetaan kunkin repon/worktreen omasta juuresta. Kovakoodattu
+        -- polku pääkloonin tiedostoon rikkoi worktreet: konffin pluginit ratkesivat pääkloonin
+        -- node_modulesista ja projektin .eslintrc.json:n worktreen node_modulesista, jolloin
+        -- ESLint kaatui virheeseen 'Plugin "@typescript-eslint" was conflicted'.
+        -- Puuttuva tiedosto = ajetaan projektin omalla konffilla.
+        -- HUOM: korvaa lspconfigin before_initin, joten sen workspaceFolder-asetus tehdään tässä itse.
+        before_init = function(_, config)
+          local root_dir = config.root_dir
+          if not root_dir then return end
+          config.settings = config.settings or {}
+          config.settings.workspaceFolder = {
+            uri = vim.uri_from_fname(root_dir),
+            name = vim.fn.fnamemodify(root_dir, ":t"),
+          }
+          local personal = root_dir .. "/.eslintrc.personal.json"
+          config.settings.options = config.settings.options or {}
+          config.settings.options.overrideConfigFile = vim.uv.fs_stat(personal) and personal or nil
+        end,
         settings = {
           -- Sääntökohtaiset ohitukset vain omassa editorissa (eivät mene gitiin tiimille).
           -- Tukee wildcardeja. severity: "off" | "info" | "warn" | "error" | "downgrade" | "upgrade"
           rulesCustomizations = {
-            -- { rule = "no-console", severity = "off" },
-            -- { rule = "@typescript-eslint/no-unused-vars", severity = "warn" },
-            -- { rule = "@typescript-eslint/*", severity = "warn" },
-            -- { rule = "*", severity = "warn" }, -- kaikki errorit varoituksiksi
+            { rule = "@typescript-eslint/no-explicit-any", severity = "error" },
+            { rule = "@typescript-eslint/no-floating-promises", severity = "error" },
+            { rule = "@typescript-eslint/no-misused-promises", severity = "error" },
+            { rule = "@typescript-eslint/no-unnecessary-condition", severity = "error" },
+            { rule = "@typescript-eslint/no-unused-vars", severity = "error" },
+            { rule = "@typescript-eslint/switch-exhaustiviness-check", severity = "error" },
           },
 
           -- "onType" (oletus) tai "onSave" jos isoissa repoissa tökkii

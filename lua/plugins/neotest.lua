@@ -85,6 +85,9 @@ return {
               return file_path:match "%.test%.[jt]sx?$" ~= nil or file_path:match "%.spec%.[jt]sx?$" ~= nil
             end,
           },
+          -- Tulee astrocommunity.pack.go:sta. Paketti lisää adapterin opts.adapters-listaan,
+          -- mutta tämä config-funktio rakentaa listan itse, joten se pitää lisätä tässä.
+          require "neotest-golang" {},
         },
         running = {
           concurrent = false,
